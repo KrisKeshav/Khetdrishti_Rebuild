@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException, Query
-import httpx, traceback
 
 from app.data_sources.weather import get_weather
+from app.fetch import DataUnavailable
 
 app=FastAPI(
     title="KhetDrishti",
@@ -39,21 +39,8 @@ def weather(
     try:
         return get_weather(latitude, longitude)
 
-    except httpx.TimeoutException:
+    except DataUnavailable:
         raise HTTPException(
-            status_code=504,
-            detail="Weather provider timed out.",
+            status_code = 503,
+            detail = "Weather data is currently unavailable.",
         )
-
-    except httpx.HTTPError:
-        raise HTTPException(
-            status_code=503,
-            detail="Weather data is currently unavailable.",
-        )
-
-    except (ValueError, KeyError, IndexError, TypeError) as exc:
-        traceback.print_exc()
-        raise HTTPException(
-            status_code=502,
-            detail="Weather provider returned an invalid response.",
-        ) from exc
