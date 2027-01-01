@@ -10,7 +10,7 @@ MET_URL = (
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
-def validate_met(delta: dict):
+def validate_met(data: dict):
     series = data.get("properties", {}).get("timeseries")
     if not isinstance(series, list) or not series:
         raise ValueError("Missing MET Norway forecast")
@@ -21,7 +21,7 @@ def get_met_weather(latitude: float, longitude: float) -> dict:
         "lon": round(longitude, 4),
     }
 
-    delta, provenance = fetch_json(
+    data, provenance = fetch_json(
         MET_URL,
         params=params,
         ttl=3600,
